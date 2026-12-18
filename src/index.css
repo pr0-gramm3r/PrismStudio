@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Prism Studio: fresh identity, Space Grotesk + JetBrains Mono */
+@theme {
+  --font-sans: var(--font-space-grotesk), "Space Grotesk", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --color-void: #08080f;
+  --color-panel: #101018;
+  --color-panel2: #16161f;
+  --color-edge: #232331;
+}
+
+html {
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgb(129 140 248 / 0.25);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a3a;
+  border-radius: 9999px;
+  border: 2px solid #101018;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a4e;
+}
+
+input[type="range"] {
+  accent-color: #818cf8;
+}
+
+/* Reusable primitives — terse JSX stays readable */
+@layer components {
+  .card {
+    @apply rounded-2xl border border-[#232331] bg-[#101018] shadow-xs;
+  }
+  .field {
+    @apply w-full rounded-xl border border-[#232331] bg-[#0b0b12] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-indigo-500/70 focus:ring-2 focus:ring-indigo-500/20;
+  }
+  .field-mono {
+    @apply font-mono tabular-nums;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-500;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080f] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#232331] bg-[#16161f] px-4 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-indigo-500/50 hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-400/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080f] disabled:cursor-not-allowed disabled:opacity-40;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-rise {
+  animation: riseIn 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+}
