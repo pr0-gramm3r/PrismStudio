@@ -27,5 +27,10 @@ export async function POST(request: Request) {
   }
   await writeEngineConfig(url);
   const ping = await pingEngine(url);
-  return Response.json({ url, online: ping.online, gpu: ping.gpu ?? null });
+  return Response.json({
+    url,
+    online: ping.online,
+    gpu: ping.gpu ?? null,
+    pingError: ping.error ?? null,
+  });
 }

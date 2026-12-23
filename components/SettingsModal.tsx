@@ -52,6 +52,7 @@ export function SettingsModal({
         url?: string;
         online?: boolean;
         gpu?: string | null;
+        pingError?: string | null;
       };
       if (!res.ok || data.error) {
         setResult({ ok: false, message: data.error ?? `Engine returned ${res.status}.` });
@@ -59,6 +60,7 @@ export function SettingsModal({
         setResult({
           ok: false,
           message:
+            data.pingError ??
             "Saved, but the engine is not answering. Check the Kaggle notebook is running and the tunnel URL is fresh.",
         });
       } else {

@@ -31,20 +31,36 @@ export async function writeEngineConfig(url: string): Promise<void> {
 /** Quick reachability probe against ComfyUI's system stats endpoint. */
 export async function pingEngine(
   url: string,
-  timeoutMs = 4000
-): Promise<{ online: boolean; gpu?: string }> {
+  timeoutMs = 8000
+): Promise<{ online: boolean; gpu?: string; error?: string }> {
   try {
     const res = await fetch(`${url}/system_stats`, {
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
-    if (!res.ok) return { online: false };
+    if (!res.ok) {
+      return { online: false, error: `Engine returned HTTP ${res.status}.` };
+    }
     const stats = (await res.json()) as {
       devices?: Array<{ name?: string }>;
     };
     const gpu = stats.devices?.[0]?.name;
     return { online: true, gpu: gpu?.replace(/\s+/g, " ") || undefined };
-  } catch {
-    return { online: false };
+  } catch (err) {
+    const cause = (err as { cause?: { code?: string } } | null)?.cause;
+    const code = cause?.code ?? (err as { name?: string } | null)?.name;
+    if (code === "ENOTFOUND") {
+      return {
+        online: false,
+        error: "DNS lookup failed for this tunnel URL — it may have expired or not propagated yet.",
+      };
+    }
+    if (code === "TimeoutError" || code === "AbortError") {
+      return { online: false, error: `Timed out after ${timeoutMs / 1000}s waiting for the engine.` };
+    }
+    return {
+      online: false,
+      error: err instanceof Error ? err.message : "Could not reach the engine.",
+    };
   }
 }
